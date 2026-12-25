@@ -1,25 +1,19 @@
-# wliu33.github.io
+# my personal website
 
-My personal website: **[wliu33.github.io](https://wliu33.github.io/)**
+Hi, I'm Wendy! This is the code for my website: **[wliu33.github.io](https://wliu33.github.io/)**
 
-It's a pond on the night of the Lantern Festival. Click a lantern and it floats away. Touch the water near the koi and they dart off.
+I wanted something more fun than a regular portfolio, so I went with a Lantern Festival theme. If you click on a lantern, it floats away. There are also koi in the pond, but they're shy and will swim off if you get too close. And that's a mini me on the picnic blanket!
 
-## Where things are
+If you scroll down, you'll find my experience (on tanghulu sticks), some projects I've worked on, and my hobbies.
 
-| To change | Edit |
-|---|---|
-| The intro, roadmap, projects, and interests | `index.html` |
-| Colors, type, and layout | `css/style.css` |
-| How the lanterns and koi move | `js/main.js` |
+![My website's homepage, with sky lanterns over a pond](assets/preview.jpg)
 
-It's plain HTML, CSS, and JavaScript, with no build step. To see changes before pushing, run this in the folder and
-open <http://localhost:8000>:
+## How it's made
 
-```bash
-python3 -m http.server
-```
+I planned the design in Figma. The site itself is just HTML, CSS, and JavaScript, so there's nothing to install. To run it on your computer, download the code and open `index.html`.
 
-To add a job to the roadmap, copy one `<li>` in `index.html`. The first list is current work and the second is earlier work.
-The fruit on the stick adjusts to fit.
+The fonts are [Bagel Fat One](https://fonts.google.com/specimen/Bagel+Fat+One) and [Atkinson Hyperlegible Next](https://fonts.google.com/specimen/Atkinson+Hyperlegible+Next).
 
-The art is original. Fonts are Bagel Fat One and Atkinson Hyperlegible Next, both under the SIL Open Font License.
+## Say hi
+
+The best way to reach me is on [LinkedIn](https://www.linkedin.com/in/wendyliu033).
