@@ -67,6 +67,21 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .koi { opacity: .88; }
 .drift { animation: drift 7s ease-in-out infinite alternate; }
 @keyframes drift { from { transform: translate(-5px, 6px) rotate(-2deg); } to { transform: translate(6px, -8px) rotate(2.5deg); } }
+/* Make a wish: a speech bubble over mini Wendy */
+.stage { position: relative; }
+.wish { position: absolute; z-index: 3; left: 13.9%; bottom: 36.6%; transform: translateX(-50%); color: var(--ink); background: #fffaf0; border-radius: 18px; filter: drop-shadow(0 4px 0 rgba(10, 16, 45, .35)); }
+.wish::after { content: ""; position: absolute; left: 50%; bottom: -11px; margin-left: -10px; border: 10px solid transparent; border-top-color: #fffaf0; border-bottom: 0; }
+.wish button { font: 700 17px var(--body); color: var(--ink); cursor: pointer; border: 0; border-radius: 18px; background: none; padding: 10px 18px; white-space: nowrap; }
+.wish form { display: flex; gap: 6px; padding: 6px; }
+.wish form[hidden], .wish button[hidden] { display: none; }
+.wish input { font: 400 16px var(--body); color: var(--ink); width: 168px; min-width: 0; padding: 8px 10px; border: 2px solid #c9b48e; border-radius: 12px; background: #fff; }
+.wish input::placeholder { color: #66758f; }
+.wish form button { background: var(--lamp); border-radius: 12px; padding: 8px 14px; }
+.wish button:hover { text-decoration: underline; text-underline-offset: 3px; }
+.wish :focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
+.wish-lantern { pointer-events: none; }
+.wish-lantern text { font-family: var(--body); font-weight: 700; fill: #6b2409; text-anchor: middle; }
+
 .pond-bar { position: relative; z-index: 1; background: var(--pond); color: #dcebea; }
 .pond-bar .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 28px; padding: 14px 0 22px; }
 .swipe { display: none; }
@@ -131,7 +146,7 @@ footer p { margin-right: auto; }
   .hello { padding-top: 112px; }
   .pond { margin-top: -120px; }
   .scroller { overflow-x: auto; scrollbar-width: none; }
-  .scene { width: 1080px; }
+  .stage { width: 1080px; }
   .thing { padding-top: 20px; }
   .thing div { padding: 10px 10px 14px; }
   .thing p { font-size: 16px; }
