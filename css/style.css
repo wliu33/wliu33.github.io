@@ -100,7 +100,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .skewer li:last-child { padding-bottom: 14px; }
 .skewer time { grid-column: 1; grid-row: 1 / span 2; color: var(--soft); padding-top: 3px; }
 .skewer.now time { color: var(--ink); font-weight: 700; }
-.logo-dot { grid-column: 2; grid-row: 1 / span 2; width: 60px; height: 60px; margin-top: 2px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px #c9d6da; }
+.logo-box { grid-column: 2; grid-row: 1 / span 2; width: 60px; height: 60px; margin-top: 2px; border-radius: 8px; background: #fff; box-shadow: 0 0 0 1px #c9d6da; }
 .skewer h3, .skewer p { grid-column: 3; }
 .skewer p { max-width: 56ch; }
 .skewer .where { color: var(--soft); }
@@ -154,7 +154,7 @@ footer p { margin-right: auto; }
   .swipe { display: inline; }
   .skewer li { grid-template-columns: 48px 1fr; column-gap: 14px; padding-left: 76px; }
   .skewer time { grid-column: 1 / -1; grid-row: 1; }
-  .logo-dot { grid-column: 1; grid-row: 2; width: 48px; height: 48px; }
+  .logo-box { grid-column: 1; grid-row: 2; width: 48px; height: 48px; }
   .skewer h3 { grid-column: 2; grid-row: 2; align-self: center; }
   .skewer p { grid-column: 1 / -1; grid-row: 3; }
   .project { grid-template-columns: 1fr; gap: 28px; }
