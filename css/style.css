@@ -92,7 +92,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .road > p, .shelf-intro { max-width: 58ch; margin-top: 14px; color: var(--soft); }
 .skewer { list-style: none; margin: 58px 0 0; padding: 0 0 70px; position: relative; }
 .skewer::before { content: ""; position: absolute; left: 24px; top: -30px; bottom: 0; width: 8px; background: #d9b278; border-right: 3px solid #b98c50; border-radius: 4px; clip-path: polygon(50% 0, 100% 26px, 100% 100%, 0 100%, 0 26px); }
-.skewer li { position: relative; display: grid; grid-template-columns: 190px 1fr; gap: 4px 28px; min-height: 118px; padding: 4px 0 30px 92px; }
+.skewer li { position: relative; display: grid; grid-template-columns: 188px 60px 1fr; gap: 4px 18px; min-height: 118px; padding: 4px 0 30px 92px; }
 .skewer li::before { content: ""; position: absolute; left: 0; top: 0; bottom: 14px; width: 56px; background: url("../assets/tanghulu-strawberry.svg") top center / 56px 50px; background-repeat: no-repeat round; }
 .skewer li:nth-child(3n+2)::before { background-image: url("../assets/tanghulu-mandarin.svg"); }
 .skewer li:nth-child(3n)::before { background-image: url("../assets/tanghulu-grape.svg"); }
@@ -100,7 +100,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .skewer li:last-child { padding-bottom: 14px; }
 .skewer time { grid-column: 1; grid-row: 1 / span 2; color: var(--soft); padding-top: 3px; }
 .skewer.now time { color: var(--ink); font-weight: 700; }
-.skewer h3, .skewer p { grid-column: 2; }
+.logo-dot { grid-column: 2; grid-row: 1 / span 2; width: 60px; height: 60px; margin-top: 2px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px #c9d6da; }
+.skewer h3, .skewer p { grid-column: 3; }
 .skewer p { max-width: 56ch; }
 .skewer .where { color: var(--soft); }
 .earlier { font: 400 34px/1.1 var(--display); margin-top: 48px; }
@@ -151,8 +152,11 @@ footer p { margin-right: auto; }
   .thing div { padding: 10px 10px 14px; }
   .thing p { font-size: 16px; }
   .swipe { display: inline; }
-  .skewer li { grid-template-columns: 1fr; padding-left: 76px; }
-  .skewer time, .skewer h3, .skewer p { grid-column: 1; grid-row: auto; }
+  .skewer li { grid-template-columns: 48px 1fr; column-gap: 14px; padding-left: 76px; }
+  .skewer time { grid-column: 1 / -1; grid-row: 1; }
+  .logo-dot { grid-column: 1; grid-row: 2; width: 48px; height: 48px; }
+  .skewer h3 { grid-column: 2; grid-row: 2; align-self: center; }
+  .skewer p { grid-column: 1 / -1; grid-row: 3; }
   .project { grid-template-columns: 1fr; gap: 28px; }
   .project:nth-of-type(even) .shot { order: 0; }
   .unit { grid-template-columns: repeat(2, 1fr); border-width: 10px; }
