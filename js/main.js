@@ -1,4 +1,5 @@
 const $ = (selector) => document.querySelector(selector);
+const scene = $(".scene");
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 // ---------- Lanterns: click one and it floats up and away ----------
@@ -34,8 +35,70 @@ document.querySelectorAll("[data-lantern]").forEach((lantern) => {
   lantern.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); release(lantern); } });
 });
 
+// ---------- Make a wish: write one and it floats up past the moon ----------
+const wish = $(".wish"), ask = $("#ask"), wishForm = $("#wish-form"), wishText = $("#wish-text");
+ask.addEventListener("click", () => { ask.hidden = true; wishForm.hidden = false; wishText.focus({ preventScroll: true }); });
+wishText.addEventListener("keydown", (e) => { if (e.key === "Escape") closeWish("Make a wish"); });
+wishForm.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const words = wishText.value.trim().replace(/\s+/g, " ");
+  if (!words) { wishText.placeholder = "Write a wish first"; wishText.focus(); return; }
+  wishText.value = "";
+  sendWish(words);
+  closeWish("Make another wish");
+  $("#count").textContent = "Your wish is on its way up. Only you can see it.";
+});
+function closeWish(label) { ask.textContent = label; wishForm.hidden = true; ask.hidden = false; ask.focus({ preventScroll: true }); }
+
+// Break the wish into short lines that fit on the paper
+function wrapWish(words) {
+  const lines = [""];
+  for (const word of words.split(" ")) {
+    const next = (lines.at(-1) + " " + word).trim();
+    if (next.length <= 10 || !lines.at(-1)) lines[lines.length - 1] = next; else lines.push(word);
+  }
+  const size = Math.min(10.5, 52 / (Math.max(...lines.map((l) => l.length)) * 0.56), 54 / (lines.length * 1.12));
+  return { lines, size };
+}
+function sendWish(words) {
+  const svg = "http://www.w3.org/2000/svg";
+  const lantern = document.createElementNS(svg, "g");
+  lantern.setAttribute("class", "wish-lantern");
+  const paper = document.querySelector("[data-lantern][role] .drift > g").cloneNode(true);
+  paper.removeAttribute("transform");
+  const text = document.createElementNS(svg, "text");
+  const { lines, size } = wrapWish(words);
+  text.setAttribute("font-size", size.toFixed(1));
+  lines.forEach((line, i) => {
+    const t = document.createElementNS(svg, "tspan");
+    t.setAttribute("x", 0);
+    t.setAttribute("y", (-8 + (i - (lines.length - 1) / 2) * size * 1.12 + size * 0.35).toFixed(1));
+    t.textContent = line;
+    text.append(t);
+  });
+  lantern.append(paper, text);
+  scene.append(lantern);
+
+  // Steer through whatever part of the pond is on screen
+  const view = $(".scroller"), unit = 1600 / $(".stage").clientWidth;
+  const left = view.scrollLeft * unit, wide = view.clientWidth * unit, phone = wide < 1100;
+  const at = (x, y, s, r) => `translate(${x}px, ${y}px) scale(${s}) rotate(${r}deg)`;
+  const mid = left + wide / 2;
+  const path = phone
+    ? [at(262, 612, 0.25, 6), at(mid - 20, 400, 2.5, -4), at(mid + 20, 330, 2.5, 3), at(mid, -260, 1.6, -3)]
+    : [at(262, 612, 0.25, 6), at(690, 455, 2.1, -4), at(1190, 268, 2, 3), at(1250, -330, 1.3, -4)];
+  const flight = calm
+    ? lantern.animate([{ transform: path[1], opacity: 0 }, { transform: path[1], opacity: 1, offset: 0.1 }, { transform: path[1], opacity: 1, offset: 0.85 }, { transform: path[1], opacity: 0 }], { duration: 7000 })
+    : lantern.animate([
+        { transform: path[0], easing: "ease-out" },
+        { transform: path[1], offset: 0.28, easing: "ease-in-out" },
+        { transform: path[2], offset: 0.7, easing: "ease-in" },
+        { transform: path[3] },
+      ], { duration: 14000 });
+  flight.finished.then(() => lantern.remove());
+}
+
 // ---------- Koi: they wander, and dart off when you touch the water near them ----------
-const scene = $(".scene");
 const fish = [...document.querySelectorAll(".koi")].map((el) => ({
   el, tail: el.querySelector(".tail"),
   x: +el.dataset.x, y: +el.dataset.y, size: +el.dataset.s, angle: +el.dataset.a,
