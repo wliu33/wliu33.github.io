@@ -315,9 +315,8 @@ drawStars();
     for (;;) {
       const y = 652 + 222 * Math.random() ** 1.35, x = moonlit ? 1120 + rand(-1, 1) * rand(20, 95 + (y - 650) * 0.3) : rand(40, 1580);
       if (x < 520 && y < 772) continue;
-      if (x > 1120 && x < 1310 && y > 676 && y < 742) continue;
-      if (x > 1215 && y > 722) continue;
-      if (x > 1275 && y < 742) continue;
+      if (x > 1090 && y < 700) continue;      // the grass under the bridge
+      if (x > 1215) continue;                 // and the bank behind it
       return [x, y];
     }
   }
