@@ -145,3 +145,94 @@ function drawStars() {
 }
 addEventListener("resize", drawStars);
 drawStars();
+
+// ---------- The paper crane: flutters down from the moon, sits with mini Wendy for a while, then flies home ----------
+{
+  const NS = "http://www.w3.org/2000/svg", root = $(".crane"), part = (c) => root.querySelector(`.crane-${c}`);
+  const make = (tag, attrs, to) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); to?.append(e); return e; };
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), n1 = (v) => v.toFixed(1), smooth = (t) => t * t * (3 - 2 * t);
+  const mix = (a, b, t) => `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * clamp(t)))})`;
+  const LIGHT = [255, 250, 228], WARM = [255, 214, 138], DEEP = [240, 170, 84], SEAT = [366, 701];
+
+  const IN = [[1190, 262], [1080, 330], [960, 440], [820, 450], [690, 400], [570, 430], [480, 540], [420, 640], SEAT];
+  const OUT = [SEAT, [390, 640], [470, 560], [600, 480], [740, 430], [880, 450], [1010, 420], [1110, 330], [1190, 262]];
+  function along(k, p) {
+    const s = clamp(p) * (k.length - 1), i = Math.min(k.length - 2, Math.floor(s)), t = s - i, [a, b, c, d] = [k[Math.max(0, i - 1)], k[i], k[i + 1], k[Math.min(k.length - 1, i + 2)]];
+    return [0, 1].map((n) => 0.5 * (2 * b[n] + (c[n] - a[n]) * t + (2 * a[n] - 5 * b[n] + 4 * c[n] - d[n]) * t * t + (3 * b[n] - a[n] - 3 * c[n] + d[n]) * t ** 3));
+  }
+
+  // Every fold is one flat piece of paper. The crane is drawn facing right.
+  const paper = part("paper"), F = {};
+  for (const n of ["farBack", "farFront", "tailB", "tailA", "neckB", "neckA", "head", "crown", "bodyB", "bodyA"]) F[n] = make("polygon", {}, paper);
+  make("circle", { cx: 0, cy: 3, r: 21, fill: "url(#ci)", stroke: "none" }, paper);
+  for (const n of ["wingBack", "wingFront"]) F[n] = make("polygon", {}, paper);
+  const set = (n, pts, fill) => { F[n].setAttribute("points", pts.map((p) => p.map(n1).join()).join(" ")); F[n].setAttribute("fill", fill); };
+  function wing(back, front, f, dx, lean, dim) {   // f: 1 is straight up, 0 is flat out, below 0 is a downstroke
+    const flat = 1 - Math.abs(f), A = [15 + dx, -3], B = [-19 + dx, -2], C = [-2 + dx, -7], T = [dx + lean * (0.55 + flat * 0.6), -4 - 72 * f + 10 * flat];
+    const at = (p, t, x) => [p[0] + (T[0] - p[0]) * t + x, p[1] + (T[1] - p[1]) * t - 5 * flat];
+    set(back, [C, B, at(B, 0.45, -8), T], mix(WARM, DEEP, dim + flat * 0.35)); set(front, [A, at(A, 0.45, 8), T, C], mix(LIGHT, WARM, dim + flat * 0.4));
+  }
+  function fold(f, nod) {
+    wing("farBack", "farFront", f * 0.93, 6, 30, 0.6);
+    set("tailB", [[-15, -4], [-60, -40], [-6, 12]], mix(LIGHT, WARM, 0.75)); set("tailA", [[-60, -40], [-9, 8], [0, 19]], mix(WARM, DEEP, 0.7));
+    const h = [45 + nod * 7, -46 + nod * 9];
+    set("neckB", [[10, -5], [h[0] - 5, h[1] + 3], h, [4, 12]], mix(LIGHT, WARM, 0.15)); set("neckA", [h, [h[0] + 4, h[1] + 8], [0, 19], [6, 8]], mix(WARM, DEEP, 0.4));
+    set("head", [[h[0] - 5, h[1] + 3], [h[0] + 3, h[1] - 4], [h[0] + 27, h[1] + 13 + nod * 4], [h[0] + 4, h[1] + 9]], mix(LIGHT, WARM, 0.1)); set("crown", [[h[0] - 5, h[1] + 3], [h[0] + 3, h[1] - 4], [h[0] + 12, h[1] + 2.4], [h[0] + 3, h[1] + 4]], "#e8503c");
+    set("bodyB", [[-20, -2], [-2, -10], [0, 20]], mix(WARM, DEEP, 0.3)); set("bodyA", [[-2, -10], [18, -4], [0, 20]], mix(LIGHT, WARM, 0.55));
+    wing("wingBack", "wingFront", f, 0, -30, 0);
+  }
+
+  const dust = Array.from({ length: 34 }, () => ({ el: make("path", { d: "M0 -5Q.7 -.7 5 0Q.7 .7 0 5Q-.7 .7 -5 0Q-.7 -.7 0 -5z", opacity: 0 }, part("dust")), life: 0 }));
+  let turn = 0, owed = 0, hopAt = -9e9;
+  function sprinkle(x, y, s) { Object.assign(dust[turn++ % dust.length], { x: x + (Math.random() - 0.5) * 34 * s, y: y + (Math.random() - 0.5) * 24 * s, vx: (Math.random() - 0.5) * 16, vy: 8 + Math.random() * 14, life: 1, size: (0.4 + Math.random() * 0.7) * (0.5 + s / 2), rate: 0.5 + Math.random() * 0.4 }); }
+
+  // face: -1 looks left, 1 looks right. lift: how high off the grass.
+  function place(x, y, size, tilt, face, f, nod, now, ground) {
+    fold(f, nod);
+    const thin = Math.abs(face) < 0.12 ? 0.12 * (face < 0 ? -1 : 1) : face;
+    part("bird").setAttribute("transform", `translate(${n1(x)} ${n1(y - 20 * size)}) scale(${size.toFixed(3)})`); paper.setAttribute("transform", `scale(${thin.toFixed(2)} 1) rotate(${n1(tilt)} 0 4)`);
+    part("halo").setAttribute("opacity", (0.86 + 0.14 * Math.sin(now / 620)).toFixed(2));
+    const pool = part("pool"), shade = part("shade"), near = clamp(1 - (SEAT[1] - y) / 170) * clamp(1 - Math.abs(x - SEAT[0]) / 170);
+    if (ground || near > 0) { pool.setAttribute("cx", n1(x)); pool.setAttribute("cy", 704); pool.setAttribute("opacity", near.toFixed(2)); }
+    else { pool.setAttribute("cx", n1(x)); pool.setAttribute("cy", n1(705 + clamp((x - 500) / 400) * 30)); pool.setAttribute("opacity", (0.5 * clamp((x - 470) / 80) * size).toFixed(2)); }
+    shade.setAttribute("cx", n1(x)); shade.setAttribute("cy", 702); shade.setAttribute("opacity", (near ** 3 * 0.4).toFixed(2));
+  }
+
+  const FLY = 7000, STAY = 11000, LEAVE = 6200, HIDE = 2600;
+  let from, before;
+  function loop(now) {
+    from ??= now + 1200; const dt = Math.min(0.05, (now - (before ?? now)) / 1000); before = now;
+    const t = now < from ? -1 : (now - from) % (FLY + STAY + LEAVE + HIDE), S = t - FLY, Q = S - STAY;
+    const here = t >= 0 && Q < LEAVE; root.style.visibility = here || dust.some((d) => d.life > 0) ? "visible" : "hidden"; part("bird").style.display = here ? "" : "none"; if (!here) { part("pool").setAttribute("opacity", 0); part("shade").setAttribute("opacity", 0); }
+    if (here) {
+      if (S < 0 || Q >= 0) {
+        const leaving = Q >= 0, p = leaving ? (Q / LEAVE) ** 1.25 : 1 - (1 - t / FLY) ** 1.3, k = leaving ? OUT : IN, [x, y] = along(k, p), [x2, y2] = along(k, p + 0.012), [x1, y1] = along(k, p - 0.012);
+        const far = leaving ? 1 - p : p, size = 0.46 + 0.7 * smooth(clamp(far * 1.35)), dir = leaving ? 1 : -1;
+        const slope = Math.atan2(y2 - y1, Math.abs(x2 - x1) + 0.01) * 57.3, settle = leaving ? 0 : smooth(clamp((p - 0.86) / 0.14));
+        const busy = clamp(0.35 - slope / 60 + settle + (leaving ? 1 - p * 2 : 0)), beat = Math.sin(now / (settle > 0.2 ? 95 : 135));     // flaps hard going up and landing, glides going down
+        const f = 0.5 + beat * (0.2 + 0.4 * busy);
+        const face = leaving ? -1 + 2 * smooth(clamp(Q / 520)) : -1;
+        const end = settle > 0.75 ? (settle - 0.75) * 4 : 0;
+        part("bird").setAttribute("opacity", clamp(far * 14).toFixed(2));
+        place(x, y - beat * 5 * busy * size * (1 - end), size, clamp(slope * 0.55, -26, 20) * (1 - settle) - 20 * settle * (1 - end), face, f * (1 - end) + 0.86 * end, 0.1 * Math.sin(now / 300) * (1 - end), now);
+        owed += dt * 17; while (owed > 1) { owed--; sprinkle(x + 24 * -dir * size, y - 20 * size, size); }
+      } else {
+        // Sitting: a slow breath, a curious look at mini Wendy, a little ruffle, and one small hop closer
+        const ruffle = [1900, 6300].reduce((a, r) => a + (S > r && S < r + 750 ? Math.sin((S - r) / 750 * Math.PI) : 0), 0), look = smooth(clamp((S - 3000) / 500)) - smooth(clamp((S - 5600) / 500)), crouch = smooth(clamp((S - STAY + 700) / 600));
+        const jump = clamp((now - hopAt) / 900), hop = jump < 1 ? Math.sin(jump * Math.PI) : 0, step = clamp((S - 8000) / 520), skip = Math.sin(step * Math.PI);
+        const x = SEAT[0] - 12 * smooth(step) + 12 * smooth(clamp((S - STAY + 1200) / 500));
+        const f = 0.86 + Math.sin(now / 900) * 0.04 - (ruffle * 0.3 + hop * 0.45 + skip * 0.3) * (0.5 + 0.5 * Math.sin(now / 55)) - crouch * 0.35;
+        part("bird").setAttribute("opacity", 1);
+        place(x, SEAT[1] - hop * 46 - skip * 12, 1.16, Math.sin(now / 1100) * 1.6 + look * 9 - hop * 10, jump < 1 && now - hopAt < 900 ? -Math.cos(jump * Math.PI * 2) : -1, f, look * 0.75 + Math.sin(now / 800) * 0.08 + crouch * 0.4, now, true);
+        owed += dt * (hop ? 34 : 3); while (owed > 1) { owed--; sprinkle(x, SEAT[1] - 34 - hop * 46, 1.3); }
+      }
+    }
+    for (const d of dust) {
+      if (d.life <= 0) continue; d.life -= dt * d.rate; d.x += (d.vx + Math.sin(now / 300 + d.size * 40) * 9) * dt; d.y += d.vy * dt;
+      d.el.setAttribute("opacity", clamp(d.life * 2).toFixed(2)); d.el.setAttribute("transform", `translate(${n1(d.x)} ${n1(d.y)}) rotate(${n1(d.life * 160)}) scale(${(d.size * Math.sin(clamp(d.life) * 3.1)).toFixed(2)})`);
+    }
+    requestAnimationFrame(loop);
+  }
+  paper.addEventListener("click", () => { if (performance.now() - hopAt > 900) hopAt = performance.now(); });   // tap it for a happy twirl
+  if (calm) { root.style.visibility = "visible"; place(...SEAT, 1.16, 0, -1, 0.86, 0.1, 0, true); } else requestAnimationFrame(loop);
+}
