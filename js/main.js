@@ -360,13 +360,13 @@ drawStars();
     make("path", { d: sliver(w, h), fill: `url(#m-${kind})` }, g); list.push({ g, trough, kind, x, y, w, seed: rand(0, 6.28), ...extra });
   }
   // Rows get closer together and finer toward the far shore
-  for (let y = 622; y < 884;) {
+  for (let y = 622; y < 990;) {
     const d = depth(y), step = 9 + d * 15;
     for (let x = rand(-480, -400); x < 2060; x += rand(95, 190) + d * 110) add(Math.random() < 0.42 ? "silver" : "steel", x, y + rand(-step, step) * 0.4, rand(46, 92) + d * rand(50, 120), 2.1 + d * 3.3);
     y += step;
   }
   // The moon's reflection: stacked slices that wobble apart
-  for (let y = 622; y < 884;) { const d = depth(y); add("moon", 1190, y, 112 + d * 124, 3 + d * 4.4, { moon: true }); if (Math.random() < 0.6) add("moon", 1190, y + 3, 46 + d * 56, 2.4 + d * 3, { moon: true, side: Math.random() < 0.5 ? -1 : 1 }); y += 8.5 + d * 14; }
+  for (let y = 622; y < 990;) { const d = depth(y); add("moon", 1190, y, 112 + d * 124, 3 + d * 4.4, { moon: true }); if (Math.random() < 0.6) add("moon", 1190, y + 3, 46 + d * 56, 2.4 + d * 3, { moon: true, side: Math.random() < 0.5 ? -1 : 1 }); y += 8.5 + d * 14; }
   // Faint warm smears below the big lanterns
   for (const x of [470, 575, 742, 872, 1010]) for (let k = 0; k < 5; k++) add("amber", x, 628 + k * (10 + k * 1.6), rand(42, 60) - k * 2, 2.6 + k * 0.35, { lamp: 1 - k / 6 });
 
