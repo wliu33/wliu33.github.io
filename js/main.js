@@ -306,3 +306,28 @@ drawStars();
   if (calm) [[76, 710, 0.4], [166, 716, 0.36], [104, 560, 0.36]].forEach(([x, y, size], i) => { start(birds[i], 0); pose(birds[i], x, y, size, i === 1 ? 1 : -1, 0, 0.85, 1); });
   else requestAnimationFrame(loop);
 }
+
+// ---------- Moonlight on the water: soft streaks and tiny sparkles that come and go ----------
+{
+  const NS = "http://www.w3.org/2000/svg", water = $(".glimmer"), STREAK = "M-15 0Q0 -2.6 15 0Q0 2.6 -15 0z", STAR = "M0 -8Q.9 -.9 8 0Q.9 .9 0 8Q-.9 .9 -8 0Q-.9 -.9 0 -8z";
+  const rand = (a, b) => a + Math.random() * (b - a);
+  function spot(moonlit) {                    // somewhere on open water, never on the grass or next to mini Wendy
+    for (;;) {
+      const y = 652 + 222 * Math.random() ** 1.35, x = moonlit ? 1120 + rand(-1, 1) * rand(20, 95 + (y - 650) * 0.3) : rand(40, 1580);
+      if (x < 520 && y < 772) continue;
+      if (x > 1120 && x < 1310 && y > 676 && y < 742) continue;
+      if (x > 1215 && y > 722) continue;
+      if (x > 1275 && y < 742) continue;
+      return [x, y];
+    }
+  }
+  function twinkle(e, i, first) {
+    const moonlit = i % 5 < 2, star = i % 2 === 1, [x, y] = spot(moonlit), near = 0.75 + (y - 650) / 400, s = star ? rand(0.8, 1.55) * near : rand(0.9, 2.1) * near;
+    e.setAttribute("d", star ? STAR : STREAK); e.setAttribute("fill", moonlit ? "#fff3cd" : i % 3 ? "#d3f3fa" : "#ffdc9c");
+    e.setAttribute("transform", `translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s.toFixed(2)})`);
+    if (calm) { e.setAttribute("opacity", star ? 0.8 : 0.5); return; }
+    const peak = star ? 1 : rand(0.6, 0.95);
+    e.animate({ opacity: star ? [0, peak, 0.35, peak, 0] : [0, peak, peak * 0.6, 0] }, { duration: rand(1700, 3600), delay: first ? rand(0, 3200) : rand(0, 500), easing: "ease-in-out" }).finished.then(() => twinkle(e, i));
+  }
+  for (let i = 0; i < 64; i++) { const e = document.createElementNS(NS, "path"); e.setAttribute("opacity", 0); water.append(e); twinkle(e, i, true); }
+}
