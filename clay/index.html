@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clay miniatures | Wendy Liu</title>
+<meta name="description" content="Clay miniatures by Wendy Liu.">
+<meta property="og:title" content="Clay miniatures | Wendy Liu">
+<meta property="og:description" content="Clay miniatures by Wendy Liu.">
+<meta property="og:url" content="https://wliu33.github.io/clay/">
+<meta property="og:image" content="https://wliu33.github.io/assets/clay/pancakes.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#131c3d">
+<link rel="icon" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../css/style.css?v=5fa8df">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="bar solid" id="bar"><div class="wrap top">
+  <a class="logo" href="../">Wendy Liu</a>
+  <nav aria-label="Main"><a href="../">Home</a><a href="../#experience">Experience</a><a href="../#projects">Projects</a><a href="../#hobbies">Hobbies</a></nav>
+  <a class="btn" href="https://www.linkedin.com/in/wendyliu033" target="_blank" rel="noopener">LinkedIn</a>
+</div></div>
+
+<main id="main" class="wrap gallery">
+  <a class="back" href="../#hobbies">Back to my hobbies</a>
+  <h1>Clay miniatures</h1>
+  <p class="hovers">Tiny sculptures I've made. Hover over one to read about it, or click to see it bigger.</p>
+  <p class="taps">Tiny sculptures I've made. Tap one to see it bigger.</p>
+  <div class="row">
+    <figure class="work" style="--r:1.2676">
+      <button type="button" aria-label="View larger: Pancake Clay Miniature"><img src="../assets/clay/pancakes.jpg?v=bb5982" alt="Tiny clay stack of pancakes topped with fruit, cream, and syrup, next to a tiny silver spoon" width="1516" height="1196"></button>
+      <figcaption><h2>Pancake Clay Miniature</h2><p>I used air-drying clay to sculpt a miniature pancake. Making clay miniatures is something that I do as a side hobby. I was really inspired by the YouTube videos of people making clay miniatures when I was younger. For the color, I used a mix of shading pastels and acrylic paint. I used clear glue for the syrup on the pancake. Dec. 2021.</p></figcaption>
+    </figure>
+    <figure class="work" style="--r:0.7487">
+      <button type="button" aria-label="View larger: Birthday Cake Clay Miniature"><img src="../assets/clay/birthday-cakes.jpg?v=9dd2d8" alt="Three tiny clay birthday cakes, one held between two fingers, with black and gold cake boxes" width="1123" height="1500"></button>
+      <figcaption><h2>Birthday Cake Clay Miniature</h2><p>These miniature cakes were made out of air-drying clay and painted with acrylic paint as well as puffy paint. The cake boxes were made by me. Two of the cakes were made when I was 12 years old. The golden rose cake was made when I was 13 years old.</p></figcaption>
+    </figure>
+  </div>
+  <div class="row">
+    <figure class="work" style="--r:2.2436">
+      <button type="button" aria-label="View larger: Gingerbread house, Snowman cupcake, and Candy canes Clay Miniature"><img src="../assets/clay/gingerbread-house.jpg?v=ea3b3c" alt="Tiny clay gingerbread house with trays of snowman cupcakes and gingerbread men, and candy canes" width="1234" height="550" loading="lazy"></button>
+      <figcaption><h2>Gingerbread house, Snowman cupcake, and Candy canes Clay Miniature</h2><p>Medium: Air-drying clay. I sculpted a mini gingerbread house and made Christmas themed miniature foods for fun. Acrylic paint was used for the colors. Made in 2017.</p></figcaption>
+    </figure>
+    <figure class="work" style="--r:1.5055">
+      <button type="button" aria-label="View larger: Popcorn Clay Mini"><img src="../assets/clay/popcorn.jpg?v=7e4bbb" alt="Tiny red and white striped paper box filled with clay popcorn" width="965" height="641" loading="lazy"></button>
+      <figcaption><h2>Popcorn Clay Mini</h2><p>I used air-dry clay for the popcorn, and paper for the box. Shading pastels were used to color the popcorn. Back in 2017, I made a lot of clay miniature food items. I gave many of them away to my friends, and only kept a few. Made in 2017.</p></figcaption>
+    </figure>
+  </div>
+</main>
+<dialog id="big" aria-label="Larger view"><button type="button" class="btn">Close</button><img alt=""><div></div></dialog>
+<footer><div class="wrap"><p>Made by Wendy Liu in Berkeley, California.</p><a href="../">Back to the pond</a><a href="https://www.linkedin.com/in/wendyliu033" target="_blank" rel="noopener">LinkedIn</a></div></footer>
+
+<script>
+// Click a piece to see it bigger; click anywhere or press Escape to close
+const big = document.querySelector("#big"), bigImg = big.querySelector("img"), bigText = big.querySelector("div");
+document.querySelectorAll(".work").forEach((work) => work.addEventListener("click", () => {
+  const img = work.querySelector("img");
+  bigImg.src = img.src; bigImg.alt = img.alt;
+  bigText.innerHTML = work.querySelector("figcaption").innerHTML;
+  big.showModal();
+}));
+big.addEventListener("click", () => big.close());
+</script>
+</body>
+</html>
