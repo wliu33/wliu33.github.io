@@ -77,7 +77,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .hey .face { font-size: 23px; line-height: 1; padding: 2px 4px; }
 .hey:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
 
-.pond-bar { position: relative; z-index: 1; background: var(--pond); color: #dcebea; }
+.pond-bar { position: relative; z-index: 1; color: #fff; pointer-events: none; text-shadow: 0 0 5px var(--pond), 0 0 10px var(--pond), 0 0 16px var(--pond); }
 .pond-bar .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 28px; padding: 14px 0 22px; }
 .swipe { display: none; }
 /* Roadmap: sticks of tanghulu, with each job as a cluster of fruit */
@@ -169,7 +169,7 @@ footer p { margin-right: auto; }
   .top .btn { display: none; }
   .hello { padding-top: 112px; }
   .pond { margin-top: -120px; }
-  .scroller { overflow-x: auto; scrollbar-width: none; }
+  .scroller { overflow-x: auto; scrollbar-width: none; padding-bottom: 130px; margin-bottom: -130px; }
   .stage { width: 1080px; }
   .thing { padding-top: 20px; }
   .thing div { padding: 10px 10px 14px; }
@@ -201,7 +201,6 @@ footer p { margin-right: auto; }
   .sky { --w: clamp(62vw, calc((100svh - 146px) * 1.891), 100vw); }
   .hello { height: 271px; }
   .stage { width: var(--w); max-width: 100%; margin: 0 auto calc(var(--w) * -.0275); }
-  .pond-bar::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 30px; background: linear-gradient(transparent, var(--pond)); pointer-events: none; }
 }
 @media (min-width: 801px) and (max-height: 780px) {
   .hello { padding-top: 88px; }
