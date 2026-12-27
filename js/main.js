@@ -307,26 +307,60 @@ drawStars();
   else requestAnimationFrame(loop);
 }
 
-// ---------- Moonlight on the water: soft streaks and tiny sparkles that come and go ----------
+// ---------- Moonlit water: thin metallic ripples that catch the light as they roll, and the moon's broken reflection ----------
 {
-  const NS = "http://www.w3.org/2000/svg", water = $(".glimmer"), STREAK = "M-15 0Q0 -2.6 15 0Q0 2.6 -15 0z", STAR = "M0 -8Q.9 -.9 8 0Q.9 .9 0 8Q-.9 .9 -8 0Q-.9 -.9 0 -8z";
-  const rand = (a, b) => a + Math.random() * (b - a);
-  function spot(moonlit) {                    // somewhere on open water, never on the grass or next to mini Wendy
-    for (;;) {
-      const y = 652 + 222 * Math.random() ** 1.35, x = moonlit ? 1120 + rand(-1, 1) * rand(20, 95 + (y - 650) * 0.3) : rand(40, 1580);
-      if (x < 520 && y < 772) continue;
-      if (x > 1090 && y < 700) continue;      // the grass under the bridge
-      if (x > 1215) continue;                 // and the bank behind it
-      return [x, y];
+  const NS = "http://www.w3.org/2000/svg", water = $(".sheen");
+  const make = (tag, attrs, to) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); to.append(e); return e; };
+  const rand = (a, b) => a + Math.random() * (b - a), clamp = (v) => Math.min(1, Math.max(0, v)), ease = (t) => t * t * (3 - 2 * t);
+  const defs = make("defs", {}, water);
+  // Polished metal: dark edge, quick bright flash, soft falloff
+  const METAL = { silver: ["#5f8fa3", "#e9f6fb", "#a9cbd8"], steel: ["#2f6a80", "#8fc0cf", "#4c8498"], moon: ["#c9b27c", "#fffdf0", "#f3dfa8"], amber: ["#a8652a", "#ffd592", "#e59a4a"] };
+  for (const [name, [dark, flash, mid]] of Object.entries(METAL)) {
+    const g = make("linearGradient", { id: `m-${name}` }, defs);
+    for (const [at, color, o] of [[0, dark, 0.35], [0.16, dark, 0.85], [0.4, flash, 1], [0.56, flash, 1], [0.76, mid, 0.9], [1, dark, 0.35]]) make("stop", { offset: at, "stop-color": color, "stop-opacity": o }, g);
+  }
+  const glow = make("radialGradient", { id: "m-glow" }, defs);
+  make("stop", { offset: 0, "stop-color": "#ffeebc", "stop-opacity": 0.2 }, glow); make("stop", { offset: 1, "stop-color": "#ffeebc", "stop-opacity": 0 }, glow);
+  make("ellipse", { cx: 1190, cy: 742, rx: 150, ry: 165, fill: "url(#m-glow)" }, water);
+
+  // A ripple is a long sliver with a slight wave in it, tapered at both ends
+  function sliver(w, h) {
+    const a = rand(-1, 1) * h * 0.9, b = rand(-1, 1) * h * 0.9, f = (v) => v.toFixed(1);
+    return `M${f(-w / 2)} 0C${f(-w / 4)} ${f(a - h)} ${f(w / 6)} ${f(b - h)} ${f(w / 2)} 0C${f(w / 5)} ${f(b + h * 0.35)} ${f(-w / 5)} ${f(a + h * 0.35)} ${f(-w / 2)} 0z`;
+  }
+  const depth = (y) => (y - 618) / 262;         // 0 at the far shore, 1 at the front
+  const list = [];
+  function add(kind, x, y, w, h, extra = {}) {
+    const g = make("g", {}, water), trough = kind === "moon" ? null : make("path", { d: sliver(w * 0.92, h), fill: "#0a2c3b", opacity: 0.55, transform: `translate(${(w * 0.04).toFixed(1)} ${(h * 1.15).toFixed(1)})` }, g);
+    make("path", { d: sliver(w, h), fill: `url(#m-${kind})` }, g); list.push({ g, trough, kind, x, y, w, seed: rand(0, 6.28), ...extra });
+  }
+  // Rows get closer together and finer toward the far shore
+  for (let y = 622; y < 884;) {
+    const d = depth(y), step = 9 + d * 15;
+    for (let x = rand(-480, -400); x < 2060; x += rand(95, 190) + d * 110) add(Math.random() < 0.42 ? "silver" : "steel", x, y + rand(-step, step) * 0.4, rand(46, 92) + d * rand(50, 120), 2.1 + d * 3.3);
+    y += step;
+  }
+  // The moon's reflection: stacked slices that wobble apart
+  for (let y = 622; y < 884;) { const d = depth(y); add("moon", 1190, y, 112 + d * 124, 3 + d * 4.4, { moon: true }); if (Math.random() < 0.6) add("moon", 1190, y + 3, 46 + d * 56, 2.4 + d * 3, { moon: true, side: Math.random() < 0.5 ? -1 : 1 }); y += 8.5 + d * 14; }
+  // Faint warm smears below the big lanterns
+  for (const x of [470, 575, 742, 872, 1010]) for (let k = 0; k < 5; k++) add("amber", x, 628 + k * (10 + k * 1.6), rand(42, 60) - k * 2, 2.6 + k * 0.35, { lamp: 1 - k / 6 });
+
+  const wave = (x, y, t) => Math.sin(x * 0.0105 + t * 0.85 + y * 0.055) * Math.sin(x * 0.021 - t * 0.55 + y * 0.12) + 0.55 * Math.sin(x * 0.037 + t * 1.5 - y * 0.08);
+  function draw(t) {
+    for (const r of list) {
+      const d = depth(r.y), roll = Math.sin(t * 0.7 + r.seed) * (3 + d * 9);
+      let x = r.x + roll, o, sx = 1;
+      if (r.moon) {
+        const n = Math.sin(t * 1.9 + r.y * 0.16) * 0.6 + Math.sin(t * 1.15 - r.y * 0.075 + r.seed * 0.4) * 0.6;
+        x = r.x + n * (4 + d * 15) + (r.side ? r.side * (52 + d * 72 + n * 14) : 0); sx = 0.72 + 0.3 * Math.sin(t * 1.5 + r.y * 0.21 + r.seed * 0.5); o = (r.side ? 0.55 : 0.92) * (0.72 + 0.28 * Math.sin(t * 2.3 + r.seed)) * (1 - d * 0.25);
+      } else if (r.lamp) { x = r.x + Math.sin(t * 1.4 + r.y * 0.2) * 6; sx = 0.75 + 0.25 * Math.sin(t * 1.7 + r.seed); o = r.lamp * (0.68 + 0.24 * Math.sin(t * 1.3 + r.seed)); }
+      else {
+        const lit = ease(clamp((wave(r.x, r.y, t) - 0.02) / 0.95)), near = Math.exp(-(((r.x - 1190) / 330) ** 2));   // the same wave lights neighbours, so the flash rolls across the pond
+        o = 0.1 + lit * (r.kind === "silver" ? 0.62 + 0.38 * near : 0.6); sx = 0.8 + lit * 0.35;
+      }
+      r.g.setAttribute("transform", `translate(${x.toFixed(1)} ${r.y.toFixed(1)}) scale(${sx.toFixed(2)} 1)`); r.g.setAttribute("opacity", clamp(o).toFixed(2));
     }
   }
-  function twinkle(e, i, first) {
-    const moonlit = i % 5 < 2, star = i % 2 === 1, [x, y] = spot(moonlit), near = 0.75 + (y - 650) / 400, s = star ? rand(0.8, 1.55) * near : rand(0.9, 2.1) * near;
-    e.setAttribute("d", star ? STAR : STREAK); e.setAttribute("fill", moonlit ? "#fff3cd" : i % 3 ? "#d3f3fa" : "#ffdc9c");
-    e.setAttribute("transform", `translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s.toFixed(2)})`);
-    if (calm) { e.setAttribute("opacity", star ? 0.8 : 0.5); return; }
-    const peak = star ? 1 : rand(0.6, 0.95);
-    e.animate({ opacity: star ? [0, peak, 0.35, peak, 0] : [0, peak, peak * 0.6, 0] }, { duration: rand(1700, 3600), delay: first ? rand(0, 3200) : rand(0, 500), easing: "ease-in-out" }).finished.then(() => twinkle(e, i));
-  }
-  for (let i = 0; i < 64; i++) { const e = document.createElementNS(NS, "path"); e.setAttribute("opacity", 0); water.append(e); twinkle(e, i, true); }
+  let last = 0;
+  if (calm) draw(4); else requestAnimationFrame(function loop(now) { if (now - last > 30 && scrollY < innerHeight * 1.2) { last = now; draw(now / 1000); } requestAnimationFrame(loop); });
 }
