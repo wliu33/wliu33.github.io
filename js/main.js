@@ -130,18 +130,43 @@ if (typed && !calm) {
   const text = typed.textContent;
   let i = 0;
   typed.setAttribute("aria-label", text);
+  typed.parentElement.style.minHeight = typed.parentElement.offsetHeight + "px"; // hold the space while it types
   typed.textContent = "";
-  const timer = setInterval(() => { typed.textContent = text.slice(0, ++i); if (i >= text.length) clearInterval(timer); }, 38);
+  const timer = setInterval(() => { typed.textContent = text.slice(0, ++i); if (i >= text.length) { clearInterval(timer); typed.parentElement.style.minHeight = ""; } }, 38);
 }
 
 // ---------- Stars ----------
 const canvas = $("#stars");
+const twinkles = document.createElement("div");
+twinkles.className = "twinkles";
+twinkles.setAttribute("aria-hidden", "true");
+canvas.after(twinkles);
+let starWidth = 0;
 function drawStars() {
   const ratio = Math.min(devicePixelRatio, 2), w = canvas.clientWidth, h = canvas.clientHeight, ctx = canvas.getContext("2d");
+  if (w === starWidth) return; // phones resize while scrolling, keep the same sky
+  starWidth = w;
   canvas.width = w * ratio; canvas.height = h * ratio;
   ctx.scale(ratio, ratio);
   ctx.fillStyle = "#ffe9b8";
-  for (let i = 0; i < w / 18; i++) { ctx.beginPath(); ctx.arc(Math.random() * w, Math.random() * h, Math.random() + 0.5, 0, 6.3); ctx.fill(); }
+  // Keep the sky clear behind the words
+  const sky = canvas.getBoundingClientRect(), words = [...document.querySelectorAll(".hello h1, .hello p, .logo, nav a, .top .btn")].map((el) => el.getBoundingClientRect());
+  const clear = (x, y, gap) => words.every((r) => x < r.left - sky.left - gap || x > r.right - sky.left + gap || y < r.top - sky.top - gap || y > r.bottom - sky.top + gap);
+  for (let i = 0; i < w / 18; i++) {
+    const x = Math.random() * w, y = Math.random() * h;
+    if (clear(x, y, 6)) { ctx.beginPath(); ctx.arc(x, y, Math.random() + 0.5, 0, 6.3); ctx.fill(); }
+  }
+  // A few brighter ones twinkle, each at its own pace. One per column so they spread out.
+  twinkles.replaceChildren();
+  const count = Math.round(Math.min(26, Math.max(11, w / 62)));
+  for (let i = 0; i < count; i++) {
+    let x, y, tries = 0;
+    do { x = (i + 0.15 + Math.random() * 0.7) / count * w; y = 8 + Math.random() * (h * 0.86); } while (!clear(x, y, 14) && ++tries < 30);
+    if (tries === 30) continue;
+    const star = document.createElement("i"), size = 9 + Math.random() * 11;
+    star.style.cssText = `left:${x.toFixed(1)}px;top:${y.toFixed(1)}px;width:${size.toFixed(1)}px;height:${size.toFixed(1)}px;animation-duration:${(2.6 + Math.random() * 3.6).toFixed(2)}s;animation-delay:${(-Math.random() * 6).toFixed(2)}s`;
+    twinkles.append(star);
+  }
 }
 addEventListener("resize", drawStars);
 drawStars();
