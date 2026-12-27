@@ -46,7 +46,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .sky { position: relative; overflow: hidden; color: #fff; background: linear-gradient(var(--night), #2c2f63 50%, var(--dusk) 78%, var(--pond) 82%); }
 .sky canvas { position: absolute; inset: 0; width: 100%; height: 45%; pointer-events: none; }
 .hello { position: relative; z-index: 2; padding: 104px 0 0; pointer-events: none; }
-.hello h1 { font-size: clamp(56px, 10.5vw, 136px); letter-spacing: -.01em; }
+.hello h1 { font-size: clamp(56px, 8.2vw, 108px); letter-spacing: -.01em; }
 .hello p { font-size: clamp(19px, 2vw, 24px); min-height: 1.6em; margin-top: 12px; }
 .caret { display: inline-block; width: .5em; height: 1.05em; background: var(--lamp); vertical-align: -.15em; margin-left: 4px; animation: blink 1.1s steps(1) infinite; }
 @keyframes blink { 50% { opacity: 0; } }
