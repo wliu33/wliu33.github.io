@@ -103,8 +103,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* Projects */
 .project { display: grid; grid-template-columns: 1.15fr 1fr; gap: 54px; align-items: center; padding: 46px 0; }
 .project:nth-of-type(even) .shot { order: 2; }
-.shot { display: block; border-radius: 20px; background: var(--c); padding: 9px; box-shadow: 0 8px 0 var(--d); }
-.shot img, .shot > svg { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; border-radius: 13px; background: #fff; }
+.shot { display: block; border-radius: 16px; background: var(--c); padding: 5px; box-shadow: 0 6px 0 var(--d); }
+.shot img, .shot > svg { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; border-radius: 11px; background: #fff; }
 .project h2 { font-size: clamp(30px, 3.6vw, 42px); }
 .project .kind { color: var(--soft); margin: 8px 0 14px; }
 .project ul { margin: 14px 0 0; padding-left: 1.1em; }
@@ -139,7 +139,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .work button { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: inherit; }
 .work img { display: block; width: 100%; height: auto; }
 .work figcaption { position: absolute; inset: 0; padding: 22px 24px; overflow: auto; background: #ffffffc7; opacity: 0; transition: opacity .25s; }
-.work:hover figcaption, .work:has(:focus-visible) figcaption { opacity: 1; }
+.work:has(:focus-visible) figcaption { opacity: 1; }
+@media (hover: hover) { .work:hover figcaption { opacity: 1; } }
+.work .bigger { display: none; }
 .work h2 { font: 700 20px/1.25 var(--body); }
 .work p { margin-top: 6px; font-size: 16px; line-height: 1.42; }
 #big { border: 0; padding: 0; background: none; color: #fff; max-width: none; max-height: none; width: 100vw; height: 100vh; cursor: zoom-out; overflow: auto; }
@@ -203,16 +205,18 @@ footer p { margin-right: auto; }
   .hello p { margin-top: 6px; }
 }
 
-/* No hover on touch screens, so the words sit under each picture */
-@media (max-width: 800px), (hover: none) {
+/* Touch screens can't hover, so a tap brings the words up over the picture */
+@media (hover: none) {
   .hovers { display: none; }
   .taps { display: block; }
-  .work { background: none; box-shadow: none; overflow: visible; }
-  .work button { box-shadow: 0 2px 4px #1b2a4526, 0 10px 24px #1b2a4526; }
-  .work figcaption { position: static; opacity: 1; padding: 16px 0 0; background: none; }
+  .work { cursor: pointer; }
+  .work figcaption { visibility: hidden; background: #ffffffe0; transition: opacity .25s, visibility .25s; }
+  .work.open figcaption { opacity: 1; visibility: visible; }
+  .work .bigger { display: inline-block; width: auto; margin-top: 12px; padding: 8px 16px; border-radius: 12px; background: var(--lamp); color: var(--ink); font: 700 16px var(--body); }
 }
 @media (max-width: 800px) {
-  .row, .taps + .row { flex-direction: column; gap: 48px; margin-top: 48px; }
+  .row, .taps + .row { flex-direction: column; gap: 28px; margin-top: 28px; }
+  .work figcaption { padding: 16px 18px; }
   .work { flex: none; }
   #big[open] { grid-template-columns: 100%; gap: 20px; padding: 76px 20px 30px; }
   #big img { max-width: 100%; max-height: 76vh; justify-self: center; }
