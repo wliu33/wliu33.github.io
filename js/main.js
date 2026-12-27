@@ -236,3 +236,73 @@ drawStars();
   paper.addEventListener("click", () => { if (performance.now() - hopAt > 900) hopAt = performance.now(); });   // tap it for a happy twirl
   if (calm) { root.style.visibility = "visible"; place(...SEAT, 1.16, 0, -1, 0.86, 0.1, 0, true); } else requestAnimationFrame(loop);
 }
+
+// ---------- Tiny paper cranes that hop out of mini Wendy's painting and fly off ----------
+{
+  const NS = "http://www.w3.org/2000/svg", flock = $(".flock");
+  const make = (tag, attrs, to) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); to?.append(e); return e; };
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), ease = (t) => t * t * (3 - 2 * t), n1 = (v) => v.toFixed(1);
+  const PAPER = [["#ff9c8c", "#e2574c", "#ffd0c4"], ["#a8e4e8", "#55b3c4", "#e0fbfb"], ["#ffe28f", "#f7b53c", "#fff6d0"], ["#ffc2d4", "#f287a8", "#ffe6ee"], ["#cdbcf7", "#977fdb", "#ece4ff"]];   // light, dark, sparkle
+  const CANVAS = [142, 637];
+  // Where they go once they are out: up past the tree, over her head, or down for a rest on the grass first
+  const ROUTES = [
+    { path: [CANVAS, [104, 606], [92, 540], [150, 468], [262, 446], [392, 470], [520, 420], [640, 330]], turn: 2.4 },
+    { path: [CANVAS, [112, 640], [82, 668], [76, 716], [76, 716], [70, 640], [118, 540], [230, 470], [360, 400]], turn: 4, rest: [3, 4] },
+    { path: [CANVAS, [118, 590], [148, 520], [120, 470], [172, 430], [288, 456], [420, 520], [560, 500], [690, 400]], turn: 1.2 },
+    { path: [CANVAS, [150, 668], [152, 712], [166, 724], [166, 724], [116, 650], [84, 560], [140, 470], [270, 430]], turn: 4.2, rest: [3, 4] },
+  ];
+  function along(k, s) {
+    s = clamp(s, 0, k.length - 1.0001); const i = Math.floor(s), t = s - i, [a, b, c, d] = [k[Math.max(0, i - 1)], k[i], k[i + 1], k[Math.min(k.length - 1, i + 2)]];
+    return [0, 1].map((n) => 0.5 * (2 * b[n] + (c[n] - a[n]) * t + (2 * a[n] - 5 * b[n] + 4 * c[n] - d[n]) * t * t + (3 * b[n] - a[n] - 3 * c[n] + d[n]) * t ** 3));
+  }
+  const burst = make("g", {}, flock), birds = Array.from({ length: 4 }, () => {
+    const g = make("g", { "stroke-width": 1.6, "stroke-linejoin": "round", opacity: 0 }, flock), poly = (p) => make("polygon", { points: p }, g), b = { g };
+    b.far = poly(""); b.tail = poly("-14,-3 -56,-36 0,19"); b.neck = poly("9,-5 40,-45 48,-42 0,19"); b.head = poly("38,-43 46,-50 70,-34 47,-38"); b.belly = poly("-20,-2 17,-4 0,20"); b.near = poly(""); b.fold = poly("");
+    return b;
+  });
+  const drops = Array.from({ length: 40 }, () => ({ el: make("path", { d: "M0 -5Q.8 -.8 5 0Q.8 .8 0 5Q-.8 .8 -5 0Q-.8 -.8 0 -5z", opacity: 0 }, burst), life: 0 }));
+  let dropN = 0, born = 0, nextAt = 0;
+  function drop(x, y, color, push) { const a = Math.random() * 6.28, v = push * (0.4 + Math.random()); Object.assign(drops[dropN++ % drops.length], { x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - push * 0.4, life: 1, size: 0.45 + Math.random() * 0.6 }).el.setAttribute("fill", color); }
+
+  function pose(b, x, y, size, face, tilt, f, show) {
+    const flat = 1 - Math.abs(f), y1 = -4 - 66 * f + 8 * flat, far = `7,-5 -10,-5 ${n1(26 + flat * 14)},${n1(y1 * 0.92)}`, tip = `${n1(-20 - flat * 14)},${n1(y1)}`;
+    b.far.setAttribute("points", far); b.near.setAttribute("points", `-18,-2 ${n1(-24 - flat * 8)},${n1(y1 * 0.45)} ${tip} -2,-6`); b.fold.setAttribute("points", `15,-3 ${n1(10 - flat * 4)},${n1(y1 * 0.45)} ${tip} -2,-6`);
+    b.g.setAttribute("transform", `translate(${n1(x)} ${n1(y)}) scale(${(size * face).toFixed(3)} ${size.toFixed(3)}) rotate(${n1(tilt)})`); b.g.setAttribute("opacity", show.toFixed(2));
+  }
+  function start(b, now) {
+    const [light, dark, shine] = PAPER[born % PAPER.length]; Object.assign(b, { from: now, route: ROUTES[born % ROUTES.length], light, shine, popped: false }); born++;
+    for (const [k, c] of [["far", dark], ["tail", dark], ["neck", light], ["head", light], ["belly", dark], ["near", light], ["fold", shine]]) b[k].setAttribute("fill", c); b.g.setAttribute("stroke", dark);
+  }
+
+  const DRAWN = 1100, REST = 2300;           // first it is only a painted crane, then it peels off the canvas
+  let before;
+  function loop(now) {
+    const dt = Math.min(0.05, (now - (before ?? now)) / 1000); before = now;
+    if (now > nextAt) { const b = birds.find((b) => !b.from); if (nextAt && b) start(b, now); nextAt = now + (nextAt ? 3600 : 1800); }
+    birds.forEach((b, i) => {
+      if (!b.from) return;
+      const t = now - b.from, { path, turn, rest } = b.route;
+      if (t < DRAWN) {                        // painted on the canvas, wiggling to get out
+        const p = t / DRAWN, shake = p > 0.55 ? Math.sin(now / 28) * 5 * p : 0;
+        pose(b, CANVAS[0], CANVAS[1] + 2, 0.17 + 0.05 * ease(clamp((p - 0.55) / 0.45)), -1, shake, 0.8 + (p > 0.55 ? Math.sin(now / 45) * 0.2 : 0), clamp(p * 3)); return;
+      }
+      if (!b.popped) { b.popped = true; for (let k = 0; k < 13; k++) drop(CANVAS[0] - 6, CANVAS[1], k % 3 ? b.light : "#fffbe6", 62); }
+      let s = (t - DRAWN) / 880, sitting = false;
+      if (rest && s > rest[0]) { const over = (s - rest[0]) * 880; sitting = over < REST; s = sitting ? rest[0] : rest[1] + (over - REST) / 880; }
+      if (s >= path.length - 1) { b.from = 0; b.g.setAttribute("opacity", 0); return; }
+      const [x, y] = along(path, s), [x2, y2] = along(path, s + 0.08), out = ease(clamp(s / 0.9)), left = path.length - 1 - s, size = 0.22 + 0.25 * out - 0.12 * clamp(1 - left / 2.5);
+      const face = -1 + 2 * ease(clamp((s - turn) / 0.5)), thin = Math.abs(face) < 0.15 ? 0.15 : face;
+      if (sitting) { const w = (s === rest[0] ? t : 0), hop = Math.max(0, Math.sin(w / 260)) ** 6 * 5; pose(b, x, y - 8 - hop, size, -1, Math.sin(w / 300) * 5, 0.85 + Math.sin(w / 90) * 0.07, 1); return; }
+      const slope = Math.atan2(y2 - y, Math.abs(x2 - x) + 4) * 57.3, beat = Math.sin(now / 62 + i * 2);
+      pose(b, x, y - 8 * out - beat * 2, size, thin, clamp(slope * 0.45, -24, 18), 0.35 + beat * 0.6, clamp(left / 1.1));
+      if (Math.random() < dt * 9) drop(x - 10 * thin, y - 6, b.shine, 8);
+    });
+    for (const d of drops) {
+      if (d.life <= 0) continue; d.life -= dt * 1.15; d.x += d.vx * dt; d.y += d.vy * dt; d.vx *= 1 - 1.6 * dt; d.vy += 34 * dt;
+      d.el.setAttribute("opacity", clamp(d.life * 2).toFixed(2)); d.el.setAttribute("transform", `translate(${n1(d.x)} ${n1(d.y)}) rotate(${n1(d.life * 120)}) scale(${(d.size * Math.sin(clamp(d.life) * 3.1)).toFixed(2)})`);
+    }
+    requestAnimationFrame(loop);
+  }
+  if (calm) [[76, 710, 0.4], [166, 716, 0.36], [104, 560, 0.36]].forEach(([x, y, size], i) => { start(birds[i], 0); pose(birds[i], x, y, size, i === 1 ? 1 : -1, 0, 0.85, 1); });
+  else requestAnimationFrame(loop);
+}
