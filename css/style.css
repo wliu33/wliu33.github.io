@@ -128,8 +128,36 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .thing svg { width: min(200px, 78%); }
 .thing div { flex: 1; align-self: stretch; background: #b8402d; border-top: 8px solid #ffc04d; padding: 14px 22px 20px; text-align: center; }
 .thing p { font-size: 17px; line-height: 1.45; margin-top: 4px; text-wrap: balance; }
+.thing:has(a) { position: relative; }
+.thing a { display: inline-block; margin-top: 8px; font-weight: 700; }
+.thing a::after { content: ""; position: absolute; inset: 0; }
+.thing:has(a) svg { transition: transform .2s; }
+.thing:has(a):hover svg { transform: translateY(-6px) rotate(-3deg); }
 .hi { padding: 70px 0 90px; }
 .hi p { max-width: 48ch; margin: 14px 0 24px; }
+
+/* Drawing and clay galleries */
+.gallery { width: min(1240px, 100% - 48px); padding: 118px 0 80px; }
+.gallery h1 { font-size: clamp(44px, 7vw, 76px); margin: 14px 0 10px; }
+.gallery > p { color: var(--soft); }
+.taps { display: none; }
+.row { display: flex; gap: 20px; margin-top: 20px; }
+.taps + .row { margin-top: 44px; }
+.work { position: relative; flex: var(--r) 1 0; margin: 0; cursor: zoom-in; overflow: hidden; background: #fff; box-shadow: 0 2px 4px #1b2a4526, 0 10px 24px #1b2a4526; }
+.work:has(:focus-visible) { outline: 4px solid #1a6fb0; outline-offset: 4px; }
+.work button { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: inherit; }
+.work img { display: block; width: 100%; height: auto; }
+.work figcaption { position: absolute; inset: 0; padding: 22px 24px; overflow: auto; background: #ffffffc7; opacity: 0; transition: opacity .25s; }
+.work:hover figcaption, .work:has(:focus-visible) figcaption { opacity: 1; }
+.work h2 { font: 700 20px/1.25 var(--body); }
+.work p { margin-top: 6px; font-size: 16px; line-height: 1.42; }
+#big { border: 0; padding: 0; background: none; color: #fff; max-width: none; max-height: none; width: 100vw; height: 100vh; cursor: zoom-out; overflow: auto; }
+#big[open] { display: grid; grid-template-columns: auto minmax(260px, 400px); justify-content: center; align-content: safe center; align-items: center; gap: 40px; padding: 24px 36px; }
+#big::backdrop { background: #0b1230f5; }
+#big img { max-width: min(100%, 64vw); max-height: calc(100vh - 48px); width: auto; height: auto; }
+#big h2 { font-size: 28px; }
+#big p { margin-top: 12px; font-size: 17px; line-height: 1.5; }
+#big .btn { position: fixed; top: 18px; right: 24px; z-index: 1; }
 
 footer { background: var(--night); color: #d9dffb; padding: 36px 0 40px; }
 footer .wrap { display: flex; flex-wrap: wrap; gap: 10px 30px; }
@@ -139,7 +167,7 @@ footer p { margin-right: auto; }
   body { font-size: 17px; }
   html { scroll-padding-top: 62px; }
   .top { flex-wrap: wrap; gap: 2px; padding: 10px 0; }
-  .solid .logo { display: none; }
+  .solid:has(+ .sky) .logo { display: none; }
   .top nav { width: 100%; justify-content: space-between; }
   .top .btn { display: none; }
   .hello { padding-top: 112px; }
@@ -155,6 +183,7 @@ footer p { margin-right: auto; }
   .project { grid-template-columns: 1fr; gap: 28px; }
   .project:nth-of-type(even) .shot { order: 0; }
   .unit { grid-template-columns: repeat(2, 1fr); border-width: 10px; }
+  .gallery { padding-top: 128px; }
   .opener { align-items: center; gap: 14px; padding-top: 60px; }
   .opener p { font-size: 17px; }
 }
@@ -168,4 +197,19 @@ footer p { margin-right: auto; }
 @keyframes mini-wave { 0%, 50%, 100% { transform: rotate(0); } 8%, 28% { transform: rotate(-13deg); } 18%, 38% { transform: rotate(16deg); } }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+
+/* No hover on touch screens, so the words sit under each picture */
+@media (max-width: 800px), (hover: none) {
+  .hovers { display: none; }
+  .taps { display: block; }
+  .work { background: none; box-shadow: none; overflow: visible; }
+  .work button { box-shadow: 0 2px 4px #1b2a4526, 0 10px 24px #1b2a4526; }
+  .work figcaption { position: static; opacity: 1; padding: 16px 0 0; background: none; }
+}
+@media (max-width: 800px) {
+  .row, .taps + .row { flex-direction: column; gap: 48px; margin-top: 48px; }
+  .work { flex: none; }
+  #big[open] { grid-template-columns: 100%; gap: 20px; padding: 76px 20px 30px; }
+  #big img { max-width: 100%; max-height: 76vh; justify-self: center; }
 }
