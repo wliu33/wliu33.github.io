@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Merch design | Wendy Liu</title>
+<meta name="description" content="Merch design by Wendy Liu.">
+<meta property="og:title" content="Merch design | Wendy Liu">
+<meta property="og:description" content="Merch design by Wendy Liu.">
+<meta property="og:url" content="https://wliu33.github.io/merch/">
+<meta property="og:image" content="https://wliu33.github.io/assets/merch/hoodie-2025.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#131c3d">
+<link rel="icon" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../css/style.css?v=a8b3e7">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="bar solid" id="bar"><div class="wrap top">
+  <a class="logo" href="../">Wendy Liu</a>
+  <nav aria-label="Main"><a href="../">Home</a><a href="../#experience">Experience</a><a href="../#projects">Projects</a><a href="../#hobbies">Hobbies</a></nav>
+  <a class="btn" href="https://www.linkedin.com/in/wendyliu033" target="_blank" rel="noopener">LinkedIn</a>
+</div></div>
+
+<main id="main" class="wrap gallery">
+  <a class="back" href="../#hobbies">Back to my hobbies</a>
+  <h1>Merch design</h1>
+  <p class="hovers">A collection of all the cool stuff I designed for CS Kickstart! Hover over one to read about it, or click to see it bigger.</p>
+  <p class="taps">A collection of all the cool stuff I designed for CS Kickstart! Tap one to read about it.</p>
+  <div class="row">
+    <figure class="work" style="--r:1.0254">
+      <button type="button" aria-label="View larger: Hoodie Back Design, Fall 2026"><img src="../assets/merch/hoodie-2026.jpg?v=db1225" alt="Back of a dark brown hoodie with a cartoon bear in blue coding, picnicking, and hiding behind retro computer windows" width="808" height="788"></button>
+      <figcaption><h2>Hoodie Back Design, Fall 2026</h2><p>This themed design uses a mixture of textures to capture the CS in CS Kickstart.</p><button type="button" class="bigger">See it bigger</button></figcaption>
+    </figure>
+    <figure class="work" style="--r:1.0254">
+      <button type="button" aria-label="View larger: Acrylic Keychain, Fall 2025"><img src="../assets/merch/keychain-2025.jpg?v=5f33c6" alt="Clear acrylic keychain of a cartoon bear in glasses and a blue hoodie, holding a csk() balloon" width="808" height="788"></button>
+      <figcaption><h2>Acrylic Keychain, Fall 2025</h2><p>The floating icons highlight the programming languages learned during CS Kickstart: Python, HTML, and CSS.</p><button type="button" class="bigger">See it bigger</button></figcaption>
+    </figure>
+    <figure class="work" style="--r:1.0254">
+      <button type="button" aria-label="View larger: Hoodie Back Design, Fall 2025"><img src="../assets/merch/hoodie-2025.jpg?v=60575d" alt="Back of a lavender hoodie with a big cartoon bear hugging a little bear who is typing on a laptop" width="808" height="788" loading="lazy"></button>
+      <figcaption><h2>Hoodie Back Design, Fall 2025</h2><p>I pitched the idea of "mentorship," which I thought really represented the CS Kickstart community.</p><button type="button" class="bigger">See it bigger</button></figcaption>
+    </figure>
+  </div>
+</main>
+<dialog id="big" aria-label="Larger view"><button type="button" class="btn">Close</button><img alt=""><div></div></dialog>
+<footer><div class="wrap"><p>Made by Wendy Liu in Berkeley, California.</p><a href="../">Back to the pond</a><a href="https://www.linkedin.com/in/wendyliu033" target="_blank" rel="noopener">LinkedIn</a></div></footer>
+
+<script>
+// With a mouse: hover to read, click to see it bigger. On a touch screen: tap to read, tap again to close.
+const touch = matchMedia("(hover: none)"), works = [...document.querySelectorAll(".work")];
+const big = document.querySelector("#big"), bigImg = big.querySelector("img"), bigText = big.querySelector("div");
+works.forEach((work) => work.addEventListener("click", (e) => {
+  if (touch.matches && !e.target.closest(".bigger")) { works.forEach((w) => w.classList.toggle("open", w === work && !w.classList.contains("open"))); return; }
+  const img = work.querySelector("img");
+  bigImg.src = img.src; bigImg.alt = img.alt;
+  bigText.replaceChildren(...[...work.querySelectorAll("h2, p")].map((part) => part.cloneNode(true)));
+  big.showModal();
+}));
+big.addEventListener("click", () => big.close());
+</script>
+</body>
+</html>
