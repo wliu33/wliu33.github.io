@@ -206,3 +206,8 @@ footer p { margin-right: auto; }
   #big[open] { grid-template-columns: 100%; gap: 20px; padding: 76px 20px 30px; }
   #big img { max-width: 100%; max-height: 76vh; justify-self: center; }
 }
+
+/* The glowing paper crane */
+.crane { pointer-events: none; }
+.crane-paper { pointer-events: auto; cursor: pointer; stroke: #dc9440; stroke-width: 1; stroke-linejoin: round; }
+.crane-dust { fill: #ffe9a8; }
